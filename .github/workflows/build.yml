@@ -6,43 +6,52 @@ on:
 permissions:
   contents: read
 jobs:
-  test:
-    runs-on: macos-15
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
     steps:
       - uses: actions/checkout@v4
-      - run: App/run-tests.sh
-  ipa:
-    runs-on: macos-15
-    steps:
-      - uses: actions/checkout@v4
-      - run: command -v xcodegen || brew install xcodegen
-      - run: App/build-ipa.sh
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: ./gradlew testDebugUnitTest lintDebug assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: CB350Link-unsigned-ipa
-          path: App/build/CB350Link.ipa
+          name: CB350Link-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-  launch:
-    runs-on: macos-15
+  ride:
+    name: ride with a simulated meter
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - run: command -v xcodegen || brew install xcodegen
-      - name: Build, launch and take a screenshot
-        run: |
-          cd App
-          xcodegen generate
-          DEVICE=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
-          xcrun simctl boot "$DEVICE" &
-          xcodebuild -project CB350Link.xcodeproj -scheme CB350Link -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO -quiet build
-          wait
-          xcrun simctl bootstatus "$DEVICE"
-          xcrun simctl install "$DEVICE" build/sim/Build/Products/Debug-iphonesimulator/CB350Link.app
-          xcrun simctl launch "$DEVICE" com.example.cb350link
-          sleep 8
-          xcrun simctl spawn "$DEVICE" launchctl list | grep com.example.cb350link
-          xcrun simctl io "$DEVICE" screenshot build/launch.png
-      - uses: actions/upload-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
-          name: launch-screenshot
-          path: App/build/launch.png
+          name: CB350Link-apk
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "bumble[android]==0.0.236"
+      - name: Allow hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -packet-streamer-endpoint default
+          script: python android/simulator/ride.py app-debug.apk ride
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ride
+          path: ride
