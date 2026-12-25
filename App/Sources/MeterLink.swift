@@ -26,8 +26,15 @@ final class MeterLink: NSObject, ObservableObject {
         case failed(String)
     }
 
+    enum IconResult: Equatable {
+        case notSent, sent, accepted
+        case refused(status: UInt8)
+    }
+
     @Published private(set) var phase: Phase = .noBike
     @Published private(set) var phoneMode = false
+    @Published private(set) var icons: Set<MeterIcon> = []
+    @Published private(set) var iconResult: IconResult = .notSent
     @Published private(set) var found: [FoundBike] = []
     @Published private(set) var lastPress: ButtonPress?
     @Published private(set) var log: [String] = []
@@ -39,6 +46,7 @@ final class MeterLink: NSObject, ObservableObject {
     private var pendingSubscriptions: Set<CBUUID> = []
     private var registration = ButtonRegistration()
     private var requestID: UInt8 = 0
+    private var iconRequestID: UInt8?
     private var retry: Task<Void, Never>?
     private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
 
@@ -95,6 +103,19 @@ final class MeterLink: NSObject, ObservableObject {
         note("\(command): \(MediaControl.send(command) ? "sent" : "refused by iOS")")
     }
 
+    func setIcon(_ icon: MeterIcon, on: Bool) {
+        if on { icons.insert(icon) } else { icons.remove(icon) }
+        sendIcons()
+    }
+
+    private func sendIcons() {
+        guard phase == .ready, let control = characteristics[Meter.dataControl] else { return }
+        requestID &+= 1
+        iconRequestID = requestID
+        iconResult = .sent
+        write(Meter.showIcons(icons, id: requestID), to: control)
+    }
+
     /// The meter only forwards the buttons in phone mode. Asks again if it doesn't answer.
     func requestPhoneMode() {
         guard phase == .ready, !phoneMode, let control = characteristics[Meter.dataControl] else { return }
@@ -137,6 +158,8 @@ final class MeterLink: NSObject, ObservableObject {
         retry?.cancel()
         characteristics = [:]
         phoneMode = false
+        iconRequestID = nil
+        iconResult = .notSent
         endBackgroundTime()
     }
 
@@ -175,6 +198,7 @@ final class MeterLink: NSObject, ObservableObject {
         UserDefaults.standard.set(peripheral.identifier.uuidString, forKey: Self.bikeKey)
         phase = .ready
         note("Buttons registered")
+        if !icons.isEmpty { sendIcons() }
         if phoneMode { finishSetup() } else { requestPhoneMode() }
     }
 
@@ -220,6 +244,10 @@ final class MeterLink: NSObject, ObservableObject {
             case .rejected(let status): fail("The meter refused a button (status \(status)).")
             case .ignored: break
             }
+        case Meter.dataControl:
+            // Receipt: [command, request ID, status]. 1 = OK.
+            guard bytes.count >= 3, bytes[0] == 0x03, bytes[1] == iconRequestID else { return }
+            iconResult = bytes[2] == 1 ? .accepted : .refused(status: bytes[2])
         case Meter.buttons:
             guard let button = bytes.first.flatMap(HandlebarButton.init) else { return }
             switch button {

@@ -50,6 +50,9 @@ for (byte, button, command) in codes {
 check([0, 5, 6, 11].allSatisfy { HandlebarButton(rawValue: $0) == nil }, "other codes are not buttons")
 
 check(Meter.phoneModeRequest(id: 7) == [0x0A, 7], "phone mode request")
+check(Meter.showIcons([.music, .navigation], id: 5) == [3, 5, 0, 0x06], "music and navigation icons")
+check(Meter.showIcons(Set(MeterIcon.allCases), id: 1) == [3, 1, 0, 0x3F], "all icons")
+check(Meter.showIcons([], id: 2) == [3, 2, 0, 0], "all icons off")
 check(Meter.cleanName("HONDA BTU 2040\0\0") == "HONDA BTU 2040", "NUL padding removed from the name")
 check(Meter.cleanName("\0") == nil && Meter.cleanName(nil) == nil, "empty name")
 check(Meter.isMeter(name: "HONDA BTU 2040\0\0", services: []), "meter found by name")

@@ -25,6 +25,14 @@ Honda RoadSync on iPhone [controls only Apple Music](https://global.honda/en/voi
 
 You can also tap a key in the app. Use this to test your music app without the bike.
 
+## Meter icons
+
+Tap the gauge button to turn the phone icons on the meter on or off: phone, navigation, music, message,
+mute and no network. The app shows whether the meter accepted the command.
+
+These six icons are all that a phone can change. The CB350 has an LCD with fixed segments, and the meter reports
+that it supports icons only. It cannot show your own text, pictures or layout.
+
 ## Install
 
 1. Open the latest successful run on the [Build page](https://github.com/oohsai/CB350Link/actions/workflows/build.yml).
@@ -76,7 +84,7 @@ App/install-device.sh <your-iphone-identifier>                       # xcrun dev
 ## Safety
 
 - The app does not look for the meter's firmware-update service, so it cannot write to it.
-- It writes only the button setup and the phone mode request.
+- It writes only the button setup, the phone mode request and the icon command.
 - It has no account, no network access and no location access.
 - Do not use your phone while you ride.
 
