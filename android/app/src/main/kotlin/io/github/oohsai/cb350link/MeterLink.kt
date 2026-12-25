@@ -30,7 +30,7 @@ import java.util.UUID
 @Suppress("DEPRECATION") // The replacements need Android 13, and the app supports Android 12.
 class MeterLink(
     private val context: Context,
-    private val device: BluetoothDevice,
+    val device: BluetoothDevice,
     /** A paired meter subscribes once and expects the phone to remember it, also after a restart. */
     private var clockSubscribed: Boolean,
     private val listener: Listener,
@@ -115,8 +115,6 @@ class MeterLink(
 
     private fun pairThenConnect() {
         if (device.bondState == BluetoothDevice.BOND_BONDED) return connect()
-        clockSubscribed = false
-        listener.onClockFollowed(false)
         moveTo(State.PAIRING)
         if (device.bondState != BluetoothDevice.BOND_BONDING && !device.createBond()) fail(PAIRING_FAILED)
     }

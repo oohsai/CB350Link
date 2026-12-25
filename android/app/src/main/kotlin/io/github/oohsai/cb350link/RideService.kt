@@ -43,7 +43,8 @@ class RideService : Service(), MeterLink.Listener {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         startForeground(1, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
-        openLink()
+        // The boot message can arrive while the app already pairs, and a second link would lose the clock subscription.
+        if (link == null || link?.device?.address != store.bike || Dash.state == MeterLink.State.FAILED) openLink()
         return START_STICKY
     }
 
@@ -67,7 +68,6 @@ class RideService : Service(), MeterLink.Listener {
 
     private val bluetoothReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (isInitialStickyBroadcast) return // The state from before the service started.
             when (intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR)) {
                 BluetoothAdapter.STATE_ON -> openLink()
                 BluetoothAdapter.STATE_TURNING_OFF -> {

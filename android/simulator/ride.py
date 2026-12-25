@@ -98,6 +98,12 @@ try:
     assert tap("My digits")
     expect("own digits", r"^LCD: 3:50 ", mark)
 
+    # Android can deliver the boot message late, while the app is already connected.
+    adb("shell", "su", "0", "am", "broadcast", "-a", "android.intent.action.BOOT_COMPLETED", "-p", PACKAGE)
+    time.sleep(3)
+    assert " close()" not in adb("logcat", "-d", "-s", "BluetoothGattServer"), "the app opened its link twice"
+    print("PASS a late boot message does not reopen the link", flush=True)
+
     date = adb("shell", "date", "+%m:%d").strip().lstrip("0")
     mark = here()
     assert tap("Date")
