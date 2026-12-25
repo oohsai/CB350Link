@@ -116,7 +116,9 @@ try:
     press(3)
     expect("the left button changes the digits", r"^LCD: 3:50 ", mark)
 
-    adb("shell", "input", "swipe", "500", "1500", "500", "700", "400")
+    # Scroll at the left edge, because the number picker is in the middle.
+    adb("shell", "input", "swipe", "100", "1500", "100", "700", "400")
+    time.sleep(1)
     mark = here()
     assert tap("Music: On")
     expect("the music icon turns on", r"^LCD: \S+ \[music\]", mark)
@@ -130,11 +132,12 @@ try:
     expect("the ignition goes off", "^meter: disconnected", mark)
     expect("the app reconnects and restores the display", r"meter: phone mode\n(.*\n)*LCD: 3:50 \[(phone )?music\]", mark, timeout=60)
 
-    adb("shell", "input", "swipe", "500", "700", "500", "2000", "200")
+    adb("shell", "input", "swipe", "100", "700", "100", "2000", "200")
     time.sleep(1)
     mark = here()
     assert tap("Battery")
     expect("the digits still change after the reconnection", r"^LCD: 8:07 ", mark)
+    screenshot("app")
 
     mark = here()
     assert tap("Disconnect")
