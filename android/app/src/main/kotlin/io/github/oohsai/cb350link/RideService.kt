@@ -67,6 +67,7 @@ class RideService : Service(), MeterLink.Listener {
 
     private val bluetoothReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            if (isInitialStickyBroadcast) return // The state from before the service started.
             when (intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR)) {
                 BluetoothAdapter.STATE_ON -> openLink()
                 BluetoothAdapter.STATE_TURNING_OFF -> {
