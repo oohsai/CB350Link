@@ -1,90 +1,103 @@
-# CB350Link: control Spotify from the left switch of your Honda CB350
+# CB350Link: use your Honda CB350's meter as a phone display
 
-CB350Link is a free iPhone app for the Honda CB350, H'ness CB350 and CB350RS. The left handlebar
-switch controls the music app that is playing: Spotify, YouTube Music, podcasts and others.
-You do not need the Honda RoadSync app.
+CB350Link is a free Android app for the Honda CB350, H'ness CB350 and CB350RS with Honda RoadSync.
+It shows things from your phone on the bike's own LCD. It adds no hardware and does not change the bike.
 
-Honda RoadSync on iPhone [controls only Apple Music](https://global.honda/en/voice-control-system/en-top/faq.html).
+<p align="center"><img src="docs/images/app.png" width="300" alt="CB350Link home screen with a preview of the meter"></p>
 
-<p align="center"><img src="docs/images/app.png" width="300" alt="CB350Link home screen"></p>
+> **Status: not tested on a bike yet.** The app passes a full test ride against a simulated meter in an Android
+> emulator. The simulated meter copies what other projects recorded on real bikes. If you try the app, please open an
+> issue with your model, your model year and the Bluetooth log.
 
-> **Status: not tested on a bike yet.** The app compiles, the protocol tests pass, and it starts in the
-> iOS Simulator. The Bluetooth messages come from another project's test on a real CB350RS. If you try it,
-> please open an issue with your model, your model year and the Bluetooth log.
+## What the meter can show
 
-## Buttons
+The LCD works like a calculator: it has fixed segments, so it cannot show text or pictures.
+A phone can change two parts of it.
 
-| Left switch | Action |
+**The clock digits**, from 1:00 to 12:59. Choose what they show:
+
+| Choice | Example | Meaning |
+|---|---|---|
+| Time | 3:50 | the real time |
+| Date | 12:25 | 25 December (month on the left, day on the right) |
+| Ride | 1:23 | 1 hour 23 minutes since the bike connected |
+| Battery | 8:07 | phone battery at 87 % (tens on the left, ones on the right) |
+| My digits | 11:11 | any digits that you choose |
+| Next turn | 3:50 | 350 m to the turn, while you navigate and the turn is less than 1 km away |
+
+The clock has no zero hour. In Ride, Battery and Next turn, 12 on the left means 0.
+
+**Four icons:** calls, navigation, messages and music. Each icon can follow the phone, stay on, blink or stay off.
+
+The phone cannot change the speedometer, warning lights, fuel gauge, odometer or gear display.
+
+If your meter does not follow new digits during a ride, turn the ignition off and on. The meter reads the digits each
+time it connects.
+
+## Left switch
+
+| Switch | Action |
 |---|---|
 | Up | previous track |
 | Down | next track |
-| Left or right | play / pause |
-| Hold down | pause |
-| Hold left | give the buttons to the phone (when the meter has them) |
-| Hold right | give the buttons back to the meter |
-
-You can also tap a key in the app. Use this to test your music app without the bike.
+| Right | play / pause |
+| Left | change the clock digits |
+| Hold down | mute |
+| Hold right | give the switch back to the meter |
 
 ## Install
 
-1. Open the latest successful run on the [Build page](https://github.com/oohsai/CB350Link/actions/workflows/build.yml).
-2. Download `CB350Link-unsigned-ipa` and unzip it. GitHub asks you to sign in.
-3. Install `CB350Link.ipa` with [Sideloadly](https://sideloadly.io), [SideStore](https://sidestore.io) or
-   [AltStore](https://altstore.io). With a free Apple ID, the app expires after 7 days and you must refresh it.
+You need Android 12 or later.
 
-The app cannot be on the App Store. It uses a private iOS framework (MediaRemote) to control other apps.
+1. Open the latest successful run on the [Build page](https://github.com/oohsai/CB350Link/actions/workflows/build.yml).
+2. Download `CB350Link-apk` and unzip it. GitHub asks you to sign in.
+3. Open `app-debug.apk` on the phone. Allow the installation when Android asks.
+
+Each build has a different signature. To update, uninstall the old version, install the new one and pair the bike again.
 
 ## Pair the bike
 
 The meter remembers one phone. Stop the bike in a safe place first.
 
-1. Remove Honda RoadSync, or turn off its Bluetooth permission.
-2. In iOS **Settings → Bluetooth**, forget any `HONDA BTU` device.
+1. Uninstall Honda RoadSync, or turn off its Nearby devices permission.
+2. In the phone's Bluetooth settings, remove any `HONDA BTU` device.
 3. Turn the ignition on.
-4. Hold both buttons on the left of the meter until the display flashes.
-5. Go to **Bluetooth reset**, change it to **Yes**, and confirm. The Bluetooth icon flashes.
-6. In CB350Link, tap **Set up my bike**, then **Find my bike**, then `HONDA BTU …`.
-7. Accept the pairing request if iOS shows one.
+4. Hold SEL and SET on the meter until the display flashes.
+5. Go to Bluetooth reset, choose YES and confirm. The Bluetooth icon flashes for 2 minutes.
+6. In the app, tap **Find my bike**, then `HONDA BTU …`. Accept the pairing request.
+7. Tap **Allow notification access** if you want the navigation icon, the message icon and the next turn.
+   If Android blocks this setting, open the app's info page and choose **Allow restricted settings** first.
 
-After that, the app connects when you turn the key. Do not swipe the app away in the app switcher,
-because iOS does not restart an app that you force-quit.
+After that, the app connects when you turn the key. Some phones stop apps in the background. If that happens, turn off
+battery optimization for CB350Link.
 
-## How it differs from ScooterLink
+## Safety and privacy
 
-CB350Link is based on [ScooterLink](https://github.com/gdorgian/ScooterLink), which was built on a PCX125.
+- **The clock can show a wrong time.** Tap **Disconnect** to restore the real time. If you turn the key off first,
+  the last digits can stay until the next connection. You can also set the clock with the buttons on the meter.
+- The app does not touch the meter's firmware-update service.
+- The app has no internet permission. It checks notifications only for messages and for the next turn.
+- The next turn is read from the navigation notification. It needs kilometres and metres, and it can be late or wrong.
+- Do not use the phone while you ride.
 
-| | PCX125 (ScooterLink) | CB350 (CB350Link) |
-|---|---|---|
-| Meter | colour screen | icons only, so there is no screen or colour code |
-| Security | RSA and AES key exchange | not needed for the buttons, so the app does not do it |
-| Hold a button | the button repeats | the meter sends a separate code, so fast double presses count |
+## Build and test
 
-Details: [docs/PROTOCOL.md](docs/PROTOCOL.md).
-
-## Build it yourself
-
-You need a Mac with Xcode 16 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+You need JDK 21 and the Android SDK.
 
 ```bash
-cp App/Config/Signing.example.xcconfig App/Config/Signing.xcconfig   # add your Team ID and a bundle ID
-App/install-device.sh <your-iphone-identifier>                       # xcrun devicectl list devices
+cd android
+./gradlew testDebugUnitTest assembleDebug
 ```
 
-- `App/build-ipa.sh` builds the unsigned IPA.
-- `App/run-tests.sh` runs the protocol tests. It needs only the Xcode Command Line Tools.
-
-## Safety
-
-- The app does not look for the meter's firmware-update service, so it cannot write to it.
-- It writes only the button setup and the phone mode request.
-- It has no account, no network access and no location access.
-- Do not use your phone while you ride.
+`android/simulator/meter.py` is a simulated CB350 meter. `android/simulator/ride.py` drives the app against it in an
+emulator. CI runs both on every pull request. Protocol details are in [docs/PROTOCOL.md](docs/PROTOCOL.md).
 
 ## Credits
 
-- [ScooterLink](https://github.com/gdorgian/ScooterLink) (MIT): the original app, its protocol notes and the MediaRemote method.
-- [Handlebar Link](https://github.com/Massacre80/handlebar-link): the protocol test on a real CB350RS. CB350Link uses its
-  published findings and none of its code.
+- [ScooterLink](https://github.com/gdorgian/ScooterLink) (MIT): the original idea and the first protocol notes.
+- [Handlebar Link](https://github.com/Massacre80/handlebar-link) and [OpenSAB](https://github.com/subenoeva/OpenSAB):
+  records from real bikes. CB350Link uses their published findings and none of their code.
+- The icons come from Google's [Material Icons](https://github.com/google/material-design-icons) (Apache 2.0).
 
 CB350Link is an independent project. Honda does not endorse or support it. "Honda", "CB350", "H'ness" and "RoadSync"
 are trademarks of their owners. License: [MIT](LICENSE).
