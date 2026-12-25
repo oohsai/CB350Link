@@ -1,0 +1,48 @@
+name: Build
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: App/run-tests.sh
+  ipa:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: command -v xcodegen || brew install xcodegen
+      - run: App/build-ipa.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CB350Link-unsigned-ipa
+          path: App/build/CB350Link.ipa
+          if-no-files-found: error
+  launch:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: command -v xcodegen || brew install xcodegen
+      - name: Build, launch and take a screenshot
+        run: |
+          cd App
+          xcodegen generate
+          DEVICE=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          xcrun simctl boot "$DEVICE" &
+          xcodebuild -project CB350Link.xcodeproj -scheme CB350Link -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO -quiet build
+          wait
+          xcrun simctl bootstatus "$DEVICE"
+          xcrun simctl install "$DEVICE" build/sim/Build/Products/Debug-iphonesimulator/CB350Link.app
+          xcrun simctl launch "$DEVICE" com.example.cb350link
+          sleep 8
+          xcrun simctl spawn "$DEVICE" launchctl list | grep com.example.cb350link
+          xcrun simctl io "$DEVICE" screenshot build/launch.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launch-screenshot
+          path: App/build/launch.png

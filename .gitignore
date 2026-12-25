@@ -1,0 +1,5 @@
+.DS_Store
+App/build/
+App/*.xcodeproj
+App/Info.plist
+App/Config/Signing.xcconfig
