@@ -63,7 +63,8 @@ class RideService : Service(), MeterLink.Listener {
         val adapter = getSystemService(BluetoothManager::class.java).adapter
         val bike = store.bike ?: return stopSelf()
         if (!adapter.isEnabled) return onState(MeterLink.State.FAILED, "Turn Bluetooth on.")
-        link = MeterLink(this, adapter.getRemoteDevice(bike), store.clockFollowed, this).also { it.start() }
+        // The link closes shortly after the service ends, so it needs a context that lives longer.
+        link = MeterLink(applicationContext, adapter.getRemoteDevice(bike), store.clockFollowed, this).also { it.start() }
     }
 
     private val bluetoothReceiver = object : BroadcastReceiver() {

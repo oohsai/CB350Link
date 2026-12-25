@@ -150,6 +150,17 @@ try:
     expect("disconnecting turns the icons off", r"^LCD: \S+ \[\]", mark)
     now = adb("shell", "date", "+%I:%M").strip().lstrip("0")
     expect(f"disconnecting restores the real time ({now})", rf"^LCD: {now} ", mark)
+    expect("the app lets go of the meter", "^meter: disconnected", mark)
+    screenshot("disconnected")
+
+    mark = here()
+    assert tap("Connect"), "no Connect button after a disconnection"
+    expect("the app connects again", r"meter: phone mode\n(.*\n)*LCD: 8:07 \[(phone )?music\]", mark, timeout=60)
+    mark = here()
+    assert tap("Date")
+    expect("the digits still change", rf"^LCD: {date} ", mark)
+    assert PACKAGE not in adb("logcat", "-d", "-s", "AndroidRuntime:E"), "the app crashed"
+    print("PASS the app did not crash", flush=True)
 finally:
     meter.kill()
     (out / "logcat.txt").write_text(adb("logcat", "-d"))
