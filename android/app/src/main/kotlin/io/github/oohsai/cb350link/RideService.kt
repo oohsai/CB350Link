@@ -81,10 +81,12 @@ class RideService : Service(), MeterLink.Listener {
     // Every second is enough for the fastest thing the meter shows: a blinking icon.
     private val tick = object : Runnable {
         override fun run() {
-            link?.show(show(store.settings, Dash.phone(this@RideService)))
+            updateMeter()
             main.postDelayed(this, 1000)
         }
     }
+
+    private fun updateMeter() = link?.show(show(store.settings, Dash.phone(this)))
 
     override fun onState(state: MeterLink.State, problem: String?) {
         if (destroyed) return
@@ -96,6 +98,8 @@ class RideService : Service(), MeterLink.Listener {
             main.post(tick)
         } else {
             endRide()
+            // The meter reads the clock as soon as it connects, before the link is ready.
+            if (state == MeterLink.State.SETTING_UP) updateMeter()
         }
         getSystemService(NotificationManager::class.java).notify(1, notification())
     }
