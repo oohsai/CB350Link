@@ -98,6 +98,11 @@ try:
     assert tap("My digits")
     expect("own digits", r"^LCD: 3:50 ", mark)
 
+    date = adb("shell", "date", "+%m:%d").strip().lstrip("0")
+    mark = here()
+    assert tap("Date")
+    expect(f"the date ({date})", rf"^LCD: {date} ", mark)
+
     adb("emu", "power", "capacity", "100")
     mark = here()
     assert tap("Battery")

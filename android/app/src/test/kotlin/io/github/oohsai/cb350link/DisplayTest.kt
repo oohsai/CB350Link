@@ -16,6 +16,7 @@ class DisplayTest {
     @Test
     fun `each face`() {
         assertEquals("3:50", digits(Settings(Face.TIME)))
+        assertEquals("12:25", digits(Settings(Face.DATE)))
         assertEquals("1:23", digits(Settings(Face.RIDE)))
         assertEquals("8:07", digits(Settings(Face.BATTERY)))
         assertEquals("11:11", digits(Settings(Face.CUSTOM, custom = Digits(11, 11))))
@@ -90,7 +91,7 @@ class DisplayTest {
 
     @Test
     fun `left button goes through every face`() {
-        assertEquals(Face.entries, generateSequence(Face.TIME, Face::next).take(4).toList())
+        assertEquals(Face.entries, generateSequence(Face.TIME, Face::next).take(Face.entries.size).toList())
         assertEquals(Face.TIME, Face.CUSTOM.next())
     }
 }

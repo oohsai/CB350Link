@@ -5,7 +5,7 @@ import kotlin.math.roundToInt
 
 /** What the clock digits show. */
 enum class Face {
-    TIME, RIDE, BATTERY, CUSTOM;
+    TIME, DATE, RIDE, BATTERY, CUSTOM;
 
     fun next() = entries[(ordinal + 1) % entries.size]
 }
@@ -68,6 +68,7 @@ fun show(settings: Settings, phone: Phone): Shown {
     val turn = phone.turnMetres?.takeIf { settings.showTurns && phone.navigating }?.let(Digits::ofMetres)
     val digits = turn ?: when (settings.face) {
         Face.TIME -> null
+        Face.DATE -> Digits(phone.now.monthValue, phone.now.dayOfMonth)
         Face.RIDE -> Digits.ofMinutes(phone.rideMinutes)
         Face.BATTERY -> Digits.ofNumber(phone.battery)
         Face.CUSTOM -> settings.custom

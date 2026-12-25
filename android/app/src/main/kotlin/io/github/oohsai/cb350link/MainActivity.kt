@@ -104,6 +104,7 @@ class MainActivity : Activity() {
         faces.select(settings.face)
         faceHelp.text = when (settings.face) {
             Face.TIME -> "The real time."
+            Face.DATE -> "Month on the left, day on the right: 12:25 is 25 December."
             Face.RIDE -> "Hours and minutes since the bike connected. 12 on the left means 0."
             Face.BATTERY -> "Tens on the left, ones on the right: 8:07 is 87 %, 10:00 is 100 %."
             Face.CUSTOM -> "Any digits from 1:00 to 12:59."
@@ -123,7 +124,7 @@ class MainActivity : Activity() {
         faceHelp = text("", 14f, Palette.QUIET)
         picker = buildPicker()
         access = button("Allow notification access") { openNotificationAccess() }
-        faces = Choice(listOf(Face.TIME to "Time", Face.RIDE to "Ride", Face.BATTERY to "Battery", Face.CUSTOM to "My digits")) {
+        faces = Choice(listOf(Face.TIME to "Time", Face.DATE to "Date", Face.RIDE to "Ride", Face.BATTERY to "Battery", Face.CUSTOM to "My digits")) {
             change(settings.copy(face = it))
         }
         val turns = Switch(this).apply {
