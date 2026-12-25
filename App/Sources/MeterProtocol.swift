@@ -22,6 +22,11 @@ enum Meter {
 
     static func phoneModeRequest(id: UInt8) -> [UInt8] { [0x0A, id] }
 
+    /// Shows exactly these icons and turns the others off.
+    static func showIcons(_ icons: Set<MeterIcon>, id: UInt8) -> [UInt8] {
+        [0x03, id, 0, icons.reduce(0) { $0 | $1.rawValue }]
+    }
+
     /// The CB350 pads its advertised name with NUL characters.
     static func cleanName(_ name: String?) -> String? {
         guard let name else { return nil }
@@ -33,6 +38,11 @@ enum Meter {
     static func isMeter(name: String?, services: [CBUUID]) -> Bool {
         services.contains(vehicleInfoService) || (name?.uppercased().hasPrefix("HONDA BTU") ?? false)
     }
+}
+
+/// The icons the phone can turn on. The CB350's LCD has fixed segments, so it can't show anything else.
+enum MeterIcon: UInt8, CaseIterable {
+    case phone = 0x01, navigation = 0x02, music = 0x04, message = 0x08, mute = 0x10, noNetwork = 0x20
 }
 
 /// One byte per press. The meter itself tells a press from a hold.

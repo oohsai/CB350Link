@@ -21,6 +21,7 @@ struct CB350LinkApp: App {
                     }
                 }
                 .toolbar {
+                    NavigationLink { IconsView() } label: { Label("Meter icons", systemImage: "gauge.with.dots.needle.33percent") }
                     NavigationLink { SetupView() } label: { Label("Bike setup", systemImage: "wrench.adjustable") }
                 }
             }

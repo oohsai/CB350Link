@@ -60,8 +60,29 @@ One byte per press:
 
 Hold up sends nothing. The meter keeps hold right for itself. [HL]
 
+## Icons
+
+Write `03 <id> 00 <icons>` to Data Control. The meter shows these icons and turns the others off.
+`<icons>` is the sum of:
+
+| Value | Icon |
+|---|---|
+| `01` | phone |
+| `02` | navigation |
+| `04` | music |
+| `08` | message |
+| `10` | mute |
+| `20` | no network |
+
+Receipt on Data Control: `03 <id> <status>`. Status `01` is OK.
+
+[HL] found this command in the RoadSync Android app, which sends it to the CB350. [HL] does not report a test of it on
+the bike. The display capability `01` means that the meter has no pop-up or full-screen support, so text and drawings
+are not possible.
+
 ## Not known
 
+- Whether the CB350 LCD has a visible segment for each of the six icons.
 - Whether an iPhone gets the same results as the Android phone in [HL].
 - Whether other model years or firmware versions need the key exchange.
 - Whether the variant with series code `0365` uses the same protocol.
