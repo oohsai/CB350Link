@@ -88,7 +88,7 @@ class MainActivity : Activity() {
             Dash.problem != null -> Dash.problem
             store.bike == null -> "Preview only. Pair the bike to show this on the meter."
             state == null -> "Preview only."
-            state == MeterLink.State.READY && !Dash.clockFollowed ->
+            state == MeterLink.State.READY && !store.clockFollowed ->
                 "The icons are live. If the digits do not change, turn the ignition off and on."
             state == MeterLink.State.READY -> "The meter shows this now."
             else -> "The app connects when you turn the key."

@@ -37,6 +37,7 @@ class Meter:
         self.icons = 0
         self.registered = set()
         self.phone_mode = False
+        self.follows_clock = False
 
         notify = Characteristic.Properties.NOTIFY
         write = Characteristic.Properties.WRITE_WITHOUT_RESPONSE
@@ -105,7 +106,12 @@ class Meter:
             if not found:
                 return say("meter: the phone has no clock service")
             self.set_clock(await found[0].read_value())
+            if self.follows_clock:
+                # A paired phone must remember the subscription, so the meter does not ask again.
+                peer.gatt_client.notification_subscribers.setdefault(found[0].handle, set()).add(self.set_clock)
+                return say("meter: expects clock changes as before")
             await peer.subscribe(found[0], self.set_clock)
+            self.follows_clock = True
             say("meter: follows the phone clock")
 
     def set_clock(self, value):

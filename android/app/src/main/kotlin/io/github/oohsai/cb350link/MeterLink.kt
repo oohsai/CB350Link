@@ -28,7 +28,13 @@ import java.util.UUID
  */
 @SuppressLint("MissingPermission")
 @Suppress("DEPRECATION") // The replacements need Android 13, and the app supports Android 12.
-class MeterLink(private val context: Context, private val device: BluetoothDevice, private val listener: Listener) {
+class MeterLink(
+    private val context: Context,
+    private val device: BluetoothDevice,
+    /** A paired meter subscribes once and expects the phone to remember it, also after a restart. */
+    private var clockSubscribed: Boolean,
+    private val listener: Listener,
+) {
     enum class State { WAITING, PAIRING, SETTING_UP, READY, FAILED }
 
     interface Listener {
@@ -52,7 +58,6 @@ class MeterLink(private val context: Context, private val device: BluetoothDevic
     private var phoneMode = false
 
     private var server: BluetoothGattServer? = null
-    private var clockSubscribed = false
     private var shown: Shown? = null
     private var sentDigits: Digits? = null
     private var sentDigitsAt = 0L
@@ -110,6 +115,8 @@ class MeterLink(private val context: Context, private val device: BluetoothDevic
 
     private fun pairThenConnect() {
         if (device.bondState == BluetoothDevice.BOND_BONDED) return connect()
+        clockSubscribed = false
+        listener.onClockFollowed(false)
         moveTo(State.PAIRING)
         if (device.bondState != BluetoothDevice.BOND_BONDING && !device.createBond()) fail(PAIRING_FAILED)
     }
@@ -284,7 +291,6 @@ class MeterLink(private val context: Context, private val device: BluetoothDevic
         characteristics.clear()
         registration = Registration()
         phoneMode = false
-        clockSubscribed = false
         sentIcons = null
         sentDigits = null
     }

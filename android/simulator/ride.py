@@ -124,6 +124,10 @@ try:
     adb("shell", "input", "swipe", "500", "700", "500", "2000", "200")
     time.sleep(1)
     mark = here()
+    assert tap("Battery")
+    expect("the digits still change after the reconnection", r"^LCD: 8:07 ", mark)
+
+    mark = here()
     assert tap("Disconnect")
     expect("disconnecting turns the icons off", r"^LCD: \S+ \[\]", mark)
     now = adb("shell", "date", "+%I:%M").strip().lstrip("0")

@@ -62,7 +62,7 @@ class RideService : Service(), MeterLink.Listener {
         val adapter = getSystemService(BluetoothManager::class.java).adapter
         val bike = store.bike ?: return stopSelf()
         if (!adapter.isEnabled) return onState(MeterLink.State.FAILED, "Turn Bluetooth on.")
-        link = MeterLink(this, adapter.getRemoteDevice(bike), this).also { it.start() }
+        link = MeterLink(this, adapter.getRemoteDevice(bike), store.clockFollowed, this).also { it.start() }
     }
 
     private val bluetoothReceiver = object : BroadcastReceiver() {
@@ -109,7 +109,6 @@ class RideService : Service(), MeterLink.Listener {
         if (wakeLock.isHeld) wakeLock.release()
         Dash.connectedAt = null
         Dash.phoneMode = false
-        Dash.clockFollowed = false
     }
 
     override fun onButton(button: MeterButton) {
@@ -131,7 +130,7 @@ class RideService : Service(), MeterLink.Listener {
     }
 
     override fun onClockFollowed(following: Boolean) {
-        Dash.clockFollowed = following
+        store.clockFollowed = following
     }
 
     override fun note(text: String) = Dash.note(text)

@@ -14,7 +14,6 @@ object Dash {
     var state: MeterLink.State? = null
     var problem: String? = null
     var phoneMode = false
-    var clockFollowed = false
     var connectedAt: Long? = null
 
     var unreadMessage = false
@@ -51,7 +50,11 @@ class Store(context: Context) {
 
     var bike: String?
         get() = prefs.getString("bike", null)
-        set(value) = prefs.edit().putString("bike", value).apply()
+        set(value) = prefs.edit().putString("bike", value).putBoolean("clockFollowed", false).apply()
+
+    var clockFollowed: Boolean
+        get() = prefs.getBoolean("clockFollowed", false)
+        set(value) = prefs.edit().putBoolean("clockFollowed", value).apply()
 
     var settings: Settings
         get() = Settings(
