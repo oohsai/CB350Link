@@ -44,8 +44,8 @@ class MeterView(context: Context) : View(context) {
 
         val (hour, minute) = shown.digits
         // The first digit of the LCD can only be a 1.
-        segment(canvas, 14f, 1, hour >= 10)
-        segment(canvas, 14f, 2, hour >= 10)
+        segment(canvas, -6f, 1, hour >= 10)
+        segment(canvas, -6f, 2, hour >= 10)
         digit(canvas, 52f, hour % 10)
         paint.color = Palette.LIT
         canvas.drawCircle(107f, 55f, 4f, paint)

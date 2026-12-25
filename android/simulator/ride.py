@@ -98,10 +98,14 @@ try:
     assert tap("My digits")
     expect("own digits", r"^LCD: 3:50 ", mark)
 
-    adb("shell", "dumpsys", "battery", "set", "level", "87")
+    adb("emu", "power", "capacity", "100")
     mark = here()
     assert tap("Battery")
-    expect("phone battery", r"^LCD: 8:07 ", mark)
+    expect("full phone battery", r"^LCD: 10:00 ", mark)
+    screenshot("battery")
+    mark = here()
+    adb("emu", "power", "capacity", "87")
+    expect("the digits follow the phone battery", r"^LCD: 8:07 ", mark, timeout=60)
 
     mark = here()
     press(3)

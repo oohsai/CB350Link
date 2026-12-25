@@ -25,6 +25,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.NumberPicker
 import android.widget.ScrollView
+import android.widget.Space
 import android.widget.Switch
 import android.widget.TextView
 import android.provider.Settings as SystemSettings
@@ -236,7 +237,7 @@ class MainActivity : Activity() {
         views.forEach { addView(it, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)) }
     }
 
-    private fun space(size: Int) = View(this).apply { minimumWidth = dp(size); minimumHeight = dp(size) }
+    private fun space(size: Int) = Space(this).apply { minimumWidth = dp(size); minimumHeight = dp(size) }
 
     private fun text(content: String, size: Float, color: Int) = TextView(this).apply {
         text = content
