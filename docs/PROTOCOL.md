@@ -7,6 +7,8 @@ Sources:
 - **[HL]** [Handlebar Link](https://github.com/Massacre80/handlebar-link/blob/main/docs/protocol/SAB_PROTOCOL.md):
   tests on a CB350RS meter (series code `03F5`, firmware 10.01) with an Android phone, November 2026.
 - **[SL]** [ScooterLink](https://github.com/gdorgian/ScooterLink/blob/main/docs/PROTOCOL.md): tests on a PCX125 with an iPhone.
+- **[OS]** [OpenSAB](https://github.com/subenoeva/OpenSAB): a log from another RoadSync bike.
+- **[OM]** [H'ness CB350 owner's manual](https://www.team-bhp.com/forum/attachments/motorbikes/2121365d1613225607-smurfy-my-honda-cb350-ownership-review-om_hness_cb350.pdf), pages 19 and 27.
 
 CB350Link itself has not been tested on a bike yet.
 
@@ -60,8 +62,41 @@ One byte per press:
 
 Hold up sends nothing. The meter keeps hold right for itself. [HL]
 
+## Clock
+
+The meter sets its clock from the phone. The phone must offer the standard Current Time service (`1805`):
+
+- `2A2B` Current Time: read and notify, 10 bytes.
+- `2A0F` Local Time Information: read, 2 bytes. The second byte is always 0.
+
+The meter reads the time as soon as it connects. [HL] On another RoadSync bike, the meter also asks for a notification
+when the time changes. [OS] The clock is a 12-hour display, and its first digit can only be 1. [OM]
+
+CB350Link sends the digits that you choose as the time. It sends them again every 20 seconds, because the clock runs by
+itself.
+
+## Icons
+
+Write `03 <id> 00 <icons>` to Data Control. The meter shows these icons and turns the others off.
+`<icons>` is the sum of:
+
+| Value | Icon | On the CB350 LCD [OM] |
+|---|---|---|
+| `01` | phone | yes |
+| `02` | navigation | yes |
+| `04` | music | yes |
+| `08` | message | yes |
+| `10` | mute | no segment |
+| `20` | no network | no segment |
+
+Receipt on Data Control: `03 <id> <status>`. Status `01` is OK.
+
+[HL] found this command in the RoadSync Android app, which sends it to the CB350. [HL] does not report a test of it on
+the bike.
+
 ## Not known
 
-- Whether an iPhone gets the same results as the Android phone in [HL].
+- Whether the CB350 accepts clock changes during a ride, or only when it connects.
+- Whether the icons work outside phone mode.
 - Whether other model years or firmware versions need the key exchange.
 - Whether the variant with series code `0365` uses the same protocol.
