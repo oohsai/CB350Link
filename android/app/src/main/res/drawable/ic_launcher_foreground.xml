@@ -1,0 +1,16 @@
+<!-- 3:50 in LCD segments -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M27,40h11v14h-11m11,0v14h-11M61,40h-11v14h11v14h-11M68,40h11v28h-11z"
+        android:strokeWidth="5"
+        android:strokeColor="#FFDE9E"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#FFDE9E"
+        android:pathData="M41.8,49a2.4,2.4 0,1 1,4.8 0a2.4,2.4 0,1 1,-4.8 0M41.8,59a2.4,2.4 0,1 1,4.8 0a2.4,2.4 0,1 1,-4.8 0" />
+</vector>
