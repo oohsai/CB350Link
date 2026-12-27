@@ -27,7 +27,7 @@ class DisplayTest {
         assertEquals("12:05", Digits.ofMinutes(5).toString())
         assertEquals("12:00", Digits.ofMinutes(12 * 60).toString())
         assertEquals("12:09", Digits.ofNumber(9).toString())
-        assertEquals("12:50", Digits.ofMetres(40).toString())
+        assertEquals("12:50", Digits.ofMetres(40, Turn.RIGHT).toString())
         assertEquals("12:15", Digits.of(LocalDateTime.of(2026, 1, 1, 0, 15)).toString())
     }
 
@@ -35,7 +35,7 @@ class DisplayTest {
     fun `every value stays on the 12-hour clock`() {
         for (percent in 0..100) Digits.ofNumber(percent)
         for (minutes in 0..3000) Digits.ofMinutes(minutes)
-        for (metres in 0..5000) Digits.ofMetres(metres)
+        for (metres in 0..5000) for (turn in Turn.entries) Digits.ofMetres(metres, turn)
         assertEquals("10:00", Digits.ofNumber(100).toString())
     }
 
@@ -50,13 +50,23 @@ class DisplayTest {
 
     @Test
     fun `the next turn replaces the face within 1 km while navigating`() {
-        val near = phone.copy(navigating = true, turnMetres = 350)
+        val near = phone.copy(navigating = true, turnMetres = 350, turn = Turn.RIGHT)
         assertEquals("3:50", digits(Settings(Face.BATTERY), near))
         assertEquals("8:07", digits(Settings(Face.BATTERY), near.copy(turnMetres = 1200)))
         assertEquals("8:07", digits(Settings(Face.BATTERY), near.copy(navigating = false)))
         assertEquals("8:07", digits(Settings(Face.BATTERY, showTurns = false), near))
-        assertEquals("9:50", Digits.ofMetres(974).toString())
-        assertNull(Digits.ofMetres(975))
+        assertEquals("9:50", Digits.ofMetres(974, Turn.RIGHT).toString())
+        assertNull(Digits.ofMetres(975, Turn.RIGHT))
+    }
+
+    @Test
+    fun `the last digit is the direction`() {
+        val near = phone.copy(navigating = true, turnMetres = 350)
+        assertEquals("3:51", digits(Settings(), near.copy(turn = Turn.LEFT)))
+        assertEquals("3:50", digits(Settings(), near.copy(turn = Turn.RIGHT)))
+        assertEquals("3:55", digits(Settings(), near))
+        assertEquals("3:01", Digits.ofMetres(300, Turn.LEFT).toString())
+        assertEquals("12:01", Digits.ofMetres(0, Turn.LEFT).toString())
     }
 
     @Test

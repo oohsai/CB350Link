@@ -1,6 +1,6 @@
 """Drives the app in an Android emulator against the simulated meter and checks what the LCD shows.
 
-Usage: ride.py <apk> <output folder>     Needs adb, a running emulator and `pip install "bumble[android]"`.
+Usage: ride.py <apk> <test apk> <output folder>     Needs adb, a running emulator and `pip install "bumble[android]"`.
 """
 import re
 import subprocess
@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 
 PACKAGE = "io.github.oohsai.cb350link"
-apk, out = sys.argv[1], Path(sys.argv[2])
+apk, test_apk, out = sys.argv[1], sys.argv[2], Path(sys.argv[3])
 out.mkdir(parents=True, exist_ok=True)
 log = out / "meter.log"
 
@@ -65,7 +65,16 @@ def here():
     return len(log.read_text())
 
 
+def turns(*args):
+    """Runs TurnPoster, which stands in for Google Maps."""
+    answer = adb("shell", "am", "instrument", "-w", *args, f"{PACKAGE}.test/{PACKAGE}.TurnPoster")
+    assert re.search("answer=(checked|posted)", answer), answer
+    return answer
+
+
 adb("install", "-r", "-g", apk)
+adb("install", "-r", "-g", test_apk)
+print("PASS the arrows of Google Maps:", turns(), flush=True)
 adb("shell", "cmd", "notification", "allow_listener", f"{PACKAGE}/{PACKAGE}.NotificationWatcher")
 with log.open("w") as output:
     meter = subprocess.Popen(
@@ -159,6 +168,12 @@ try:
     mark = here()
     assert tap("Date")
     expect("the digits still change", rf"^LCD: {date} ", mark)
+
+    for arrow, digits in ("turn_normal_left", "3:51"), ("turn_normal_right", "3:50"), ("u_turn_left", "3:55"):
+        mark = here()
+        turns("--no-restart", "-e", "arrow", arrow, "-e", "title", "'350 m · MG Road'")
+        expect(f"{arrow} in 350 m is {digits}", rf"^LCD: {digits} \[.*navigation", mark)
+        screenshot(arrow)
     assert PACKAGE not in adb("logcat", "-d", "-s", "AndroidRuntime:E"), "the app crashed"
     print("PASS the app did not crash", flush=True)
 finally:

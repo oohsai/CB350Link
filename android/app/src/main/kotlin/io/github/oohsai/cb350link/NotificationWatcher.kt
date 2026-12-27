@@ -4,8 +4,10 @@ import android.app.Notification
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 
-/** Finds unread messages and the distance to the next turn. Keeps no text, and the app has no internet permission. */
+/** Finds unread messages, and the distance and direction of the next turn. Keeps no text, and the app has no internet permission. */
 class NotificationWatcher : NotificationListenerService() {
+    private val arrows by lazy { MapsArrows(this) }
+
     override fun onListenerConnected() = update()
 
     override fun onNotificationPosted(posted: StatusBarNotification) = update()
@@ -23,9 +25,13 @@ class NotificationWatcher : NotificationListenerService() {
         Dash.unreadMessage = active.any { it.category == Notification.CATEGORY_MESSAGE }
         val navigation = active.firstOrNull { it.category == Notification.CATEGORY_NAVIGATION }
         Dash.navigating = navigation != null
-        Dash.turnMetres = navigation?.extras?.let { extras ->
-            listOf(Notification.EXTRA_TITLE, Notification.EXTRA_TEXT)
-                .firstNotNullOfOrNull { key -> extras.getCharSequence(key)?.let { parseMetres(it.toString()) } }
-        }
+        val texts = listOf(Notification.EXTRA_TITLE, Notification.EXTRA_TEXT)
+            .mapNotNull { navigation?.extras?.getCharSequence(it)?.toString() }
+        Dash.turnMetres = texts.firstNotNullOfOrNull(::parseMetres)
+        val turn = texts.firstNotNullOfOrNull(::parseTurn)
+            ?: navigation?.getLargeIcon()?.loadDrawable(this)?.let(arrows::turn)
+            ?: Turn.OTHER
+        if (turn != Dash.turn) Dash.note("Next turn: $turn")
+        Dash.turn = turn
     }
 }

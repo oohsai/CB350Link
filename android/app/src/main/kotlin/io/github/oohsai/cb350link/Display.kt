@@ -32,10 +32,10 @@ data class Digits(val hour: Int, val minute: Int) {
         /** Tens on the left, ones on the right: 87 is 8:07 and 100 is 10:00. */
         fun ofNumber(number: Int) = number.coerceIn(0, 119).let { Digits(left(it / 10), it % 10) }
 
-        /** Hundreds of metres on the left, in steps of 50 m: 350 m is 3:50. Null from 1 km. */
-        fun ofMetres(metres: Int): Digits? {
+        /** Hundreds of metres on the left, in steps of 50 m. The last digit is the turn: 3:51 is left in 350 m. Null from 1 km. */
+        fun ofMetres(metres: Int, turn: Turn): Digits? {
             val rounded = (metres / 50.0).roundToInt() * 50
-            return if (rounded >= 1000) null else Digits(left(rounded / 100), rounded % 100)
+            return if (rounded >= 1000) null else Digits(left(rounded / 100), rounded % 100 + turn.mark)
         }
     }
 }
@@ -58,6 +58,7 @@ data class Phone(
     val message: Boolean = false,
     val navigating: Boolean = false,
     val turnMetres: Int? = null,
+    val turn: Turn = Turn.OTHER,
 )
 
 data class Shown(val time: LocalDateTime, val realTime: Boolean, val icons: Set<MeterIcon>) {
@@ -65,7 +66,7 @@ data class Shown(val time: LocalDateTime, val realTime: Boolean, val icons: Set<
 }
 
 fun show(settings: Settings, phone: Phone): Shown {
-    val turn = phone.turnMetres?.takeIf { settings.showTurns && phone.navigating }?.let(Digits::ofMetres)
+    val turn = phone.turnMetres?.takeIf { settings.showTurns && phone.navigating }?.let { Digits.ofMetres(it, phone.turn) }
     val digits = turn ?: when (settings.face) {
         Face.TIME -> null
         Face.DATE -> Digits(phone.now.monthValue, phone.now.dayOfMonth)

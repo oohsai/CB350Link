@@ -23,9 +23,17 @@ A phone can change two parts of it.
 | Ride | 1:23 | 1 hour 23 minutes since the bike connected |
 | Battery | 8:07 | phone battery at 87 % (tens on the left, ones on the right) |
 | My digits | 11:11 | any digits that you choose |
-| Next turn | 3:50 | 350 m to the turn, while you navigate and the turn is less than 1 km away |
+| Next turn | 3:51 | left in 350 m, while you navigate and the turn is less than 1 km away |
 
 The clock has no zero hour. In Ride, Battery and Next turn, 12 on the left means 0.
+
+In Next turn, the last digit is the direction:
+
+| Last digit | Example | Meaning |
+|---|---|---|
+| 1 | 3:51 | left in 350 m |
+| 0 | 3:50 | right in 350 m |
+| 5 | 3:55 | 350 m, but look at the map: a roundabout, a U-turn or an unknown arrow |
 
 **Four icons:** calls, navigation, messages and music. Each icon can follow the phone, stay on, blink or stay off.
 
@@ -78,6 +86,7 @@ battery optimization for CB350Link.
 - The app does not touch the meter's firmware-update service.
 - The app has no internet permission. It checks notifications only for messages and for the next turn.
 - The next turn is read from the navigation notification. It needs kilometres and metres, and it can be late or wrong.
+- Google Maps gives the direction as a picture. The app compares it with the arrows in the installed Google Maps app.
 - Do not use the phone while you ride.
 
 ## Build and test

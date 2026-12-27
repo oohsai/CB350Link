@@ -128,7 +128,7 @@ class MainActivity : Activity() {
             change(settings.copy(face = it))
         }
         val turns = Switch(this).apply {
-            text = "Distance to the next turn"
+            text = "Next turn"
             textSize = 16f
             setTextColor(Palette.LIT)
             minHeight = dp(48)
@@ -138,7 +138,7 @@ class MainActivity : Activity() {
         val page = column(
             meter, space(16), status, space(4), detail, space(12), connect, found,
             heading("Clock digits"), faces.view, space(8), faceHelp, picker, space(8), turns,
-            text("While you navigate, 3:50 means 350 m. From 1 km, the digits above come back.", 14f, Palette.QUIET),
+            text("While you navigate, the last digit is the direction:\n3:51 is left in 350 m\n3:50 is right in 350 m\n3:55 is 350 m, but look at the map: a roundabout, a U-turn or an unknown arrow\nFrom 1 km, the digits above come back.", 14f, Palette.QUIET),
             heading("Icons"),
         )
         for (icon in MeterIcon.entries) page.addView(iconRow(icon))

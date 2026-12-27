@@ -19,6 +19,7 @@ object Dash {
     var unreadMessage = false
     var navigating = false
     var turnMetres: Int? = null
+    var turn = Turn.OTHER
 
     val log = ArrayDeque<String>()
 
@@ -40,6 +41,7 @@ object Dash {
             message = unreadMessage,
             navigating = navigating,
             turnMetres = turnMetres,
+            turn = turn,
         )
     }
 }

@@ -17,11 +17,16 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - run: ./gradlew testDebugUnitTest lintDebug assembleDebug
+      - run: ./gradlew testDebugUnitTest lintDebug assembleDebug assembleDebugAndroidTest
       - uses: actions/upload-artifact@v4
         with:
           name: CB350Link-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-apk
+          path: android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
           if-no-files-found: error
   ride:
     name: ride with a simulated meter
@@ -33,6 +38,9 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: CB350Link-apk
+      - uses: actions/download-artifact@v4
+        with:
+          name: test-apk
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -49,7 +57,7 @@ jobs:
           target: google_apis
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -packet-streamer-endpoint default
-          script: python android/simulator/ride.py app-debug.apk ride
+          script: python android/simulator/ride.py app-debug.apk app-debug-androidTest.apk ride
       - uses: actions/upload-artifact@v4
         if: always()
         with:
